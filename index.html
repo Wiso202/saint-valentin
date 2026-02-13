@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Écrin de Velours | Saint-Valentin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Plus+Jakarta+Sans:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rouge-doux: #e63946;
+            --rouge-profond: #941b2c;
+            --blanc-creme: #fffafb;
+            --rose-pale: #ffefef;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--blanc-creme);
+            color: var(--rouge-profond);
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        /* --- FOND DÉCORATIF --- */
+        .bg-circles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at top right, var(--rose-pale), transparent 40%),
+                        radial-gradient(circle at bottom left, var(--rose-pale), transparent 40%);
+            z-index: -1;
+        }
+
+        .container {
+            display: flex; flex-direction: column; align-items: center;
+            justify-content: center; min-height: 100vh;
+            padding: 30px 20px; box-sizing: border-box;
+            text-align: center;
+        }
+
+        /* --- COLLAGE D'IMAGES DOUX --- */
+        .hero-collage {
+            position: relative; width: 280px; height: 320px; margin-bottom: 40px;
+        }
+
+        .img-main {
+            width: 100%; height: 100%; object-fit: cover;
+            border-radius: 100px 100px 20px 20px; /* Forme d'écrin */
+            border: 8px solid white;
+            box-shadow: 0 20px 40px rgba(230, 57, 70, 0.15);
+        }
+
+        .img-floating {
+            position: absolute; width: 100px; height: 100px;
+            border-radius: 50%; border: 4px solid white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            object-fit: cover;
+        }
+
+        .fleur { top: -20px; right: -30px; transform: rotate(15deg); }
+        .cadeau { bottom: 20px; left: -40px; transform: rotate(-15deg); }
+
+        /* --- SECTION TEXTE --- */
+        .content-box { max-width: 400px; }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem; color: var(--rouge-doux);
+            margin: 0; line-height: 1.2;
+        }
+
+        p {
+            font-size: 1.1rem; color: #7a5c5f;
+            line-height: 1.6; margin: 20px 0 40px;
+            font-weight: 300;
+        }
+
+        /* --- BOUTON DOUILLET --- */
+        .btn-creer {
+            display: inline-block;
+            background: var(--rouge-doux); color: white;
+            text-decoration: none; padding: 20px 50px;
+            border-radius: 50px; font-weight: 700;
+            font-size: 1.1rem; letter-spacing: 1px;
+            box-shadow: 0 10px 25px rgba(230, 57, 70, 0.3);
+            transition: transform 0.3s ease, background 0.3s;
+        }
+
+        .btn-creer:hover {
+            background: var(--rouge-profond);
+            transform: scale(1.05);
+        }
+
+        .footer-note {
+            margin-top: 50px; font-size: 0.8rem;
+            color: var(--rouge-doux); opacity: 0.6;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        /* Animation d'entrée */
+        .fade-in { animation: fadeInUp 1s ease-out forwards; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-circles"></div>
+
+    <div class="container">
+        
+        <div class="hero-collage fade-in" style="animation-delay: 0.2s;">
+            <img src="peluche.webp" class="img-main" alt="Écrin">
+            <img src="fleur.avif" class="img-floating fleur" alt="Fleur">
+            <img src="cadeau.avif" class="img-floating cadeau" alt="Cadeau">
+        </div>
+
+        <div class="content-box fade-in" style="animation-delay: 0.5s;">
+            <h1>L'Écrin de Velours</h1>
+            <p>
+                Parce que chaque amour est unique, offrez-lui un souvenir digital gravé dans la douceur.
+            </p>
+            
+            <a href="creer.html" class="btn-creer">Créer mon Écrin</a>
+            
+            <div class="footer-note">Édition Saint-Valentin 2026</div>
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ton Écrin Douillet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Plus+Jakarta+Sans:wght@300;500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --rouge-doux: #e63946;
+            --rouge-profond: #941b2c;
+            --blanc-creme: #fffafb;
+            --rose-pale: #ffefef;
+        }
+
+        body {
+            margin: 0; font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--blanc-creme); color: var(--rouge-profond);
+            display: flex; justify-content: center; min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            width: 100%; max-width: 450px; padding: 20px; box-sizing: border-box;
+        }
+
+        /* --- LOADER --- */
+        #loader {
+            position: fixed; inset: 0; background: white;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            z-index: 1000;
+        }
+        .loader-img { width: 100px; height: 100px; border-radius: 20px; margin-bottom: 20px; object-fit: cover; }
+        .progress-bar { width: 150px; height: 6px; background: #eee; border-radius: 10px; overflow: hidden; }
+        .progress-fill { width: 0%; height: 100%; background: var(--rouge-doux); transition: width 0.4s; }
+
+        /* --- CARTE STYLE CARNET --- */
+        .card {
+            background: white; border-radius: 30px; padding: 25px;
+            box-shadow: 0 15px 35px rgba(230, 57, 70, 0.08);
+            border: 1px solid var(--rose-pale); margin-top: 20px;
+            display: none; animation: fadeIn 0.8s ease-out;
+        }
+
+        .notebook-effect {
+            position: relative; padding-left: 30px;
+            border-left: 3px double var(--rouge-doux);
+            background-image: linear-gradient(var(--rose-pale) 1px, transparent 1px);
+            background-size: 100% 2.2rem;
+        }
+
+        .photo-img {
+            width: 100%; height: 220px; object-fit: cover;
+            border-radius: 20px; margin-bottom: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        .message-text {
+            font-family: 'Dancing Script', cursive; font-size: 1.5rem;
+            line-height: 2.2rem; color: #333; min-height: 100px;
+        }
+
+        .btn-audio {
+            background: var(--rose-pale); border: none; color: var(--rouge-doux);
+            width: 45px; height: 45px; border-radius: 50%; cursor: pointer;
+            margin-bottom: 15px; font-size: 1.2rem;
+        }
+
+        /* --- CADEAU ANIMÉ --- */
+        .gift-container {
+            text-align: center; margin-top: 30px; display: none;
+        }
+
+        .gift-box {
+            width: 80px; height: 80px; background: var(--rouge-doux);
+            margin: 0 auto; position: relative; cursor: pointer;
+            border-radius: 8px; transition: transform 0.3s;
+        }
+        .gift-box:hover { transform: scale(1.1); }
+
+        /* Rubans du cadeau */
+        .gift-box::before { content: ""; position: absolute; width: 15px; height: 100%; background: var(--rouge-profond); left: 32px; }
+        .gift-box::after { content: ""; position: absolute; width: 100%; height: 15px; background: var(--rouge-profond); top: 32px; left: 0; }
+
+        .gift-lid {
+            position: absolute; width: 90px; height: 20px; background: var(--rouge-doux);
+            top: -10px; left: -5px; border-radius: 4px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            z-index: 2;
+        }
+
+        .reveal-text {
+            display: none; background: var(--rose-pale); padding: 20px;
+            border-radius: 20px; margin-top: 15px; border: 2px dashed var(--rouge-doux);
+            font-weight: 700; color: var(--rouge-profond); animation: pop 0.5s;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+<div id="loader">
+    <img src="peluche.webp" class="loader-img">
+    <div class="progress-bar"><div class="progress-fill" id="fill"></div></div>
+</div>
+
+<div class="app-container">
+    <header style="text-align: center;">
+        <h1 style="font-family: 'Dancing Script'; color: var(--rouge-doux); font-size: 2.2rem;">Pour Toi...</h1>
+    </header>
+
+    <div class="card" id="mainCard">
+        <img id="photo-p" class="photo-img" style="display:none;">
+        
+        <div id="audio-p" style="display:none;">
+            <button class="btn-audio" onclick="togglePlay()" id="playIco">▶</button>
+            <audio id="player"></audio>
+        </div>
+
+        <div class="notebook-effect">
+            <div class="message-text" id="msg-p"></div>
+        </div>
+
+        <div class="gift-container" id="gift-section">
+            <p style="font-size: 0.7rem; color: #aaa; letter-spacing: 1px;">CLIQUE SUR LE CADEAU</p>
+            <div class="gift-box" onclick="openGift()">
+                <div class="gift-lid"></div>
+            </div>
+            <div id="gift-res" class="reveal-text"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbz4F_UF8L75A5DLP-bMJ8rkQ8vrxYyg92T5_kVk4ciNOnkxuM5GvSumwvBSc9YopMBcvQ/exec';
+    const params = new URLSearchParams(window.location.search);
+    const partner = params.get('name');
+    let data = {};
+
+    async function init() {
+        const fill = document.getElementById('fill');
+        fill.style.width = "40%";
+        try {
+            const resp = await fetch(`${scriptURL}?action=read&name=${encodeURIComponent(partner)}`);
+            data = (await resp.json()).data;
+            fill.style.width = "100%";
+            
+            setTimeout(() => {
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('mainCard').style.display = 'block';
+                displayContent();
+            }, 600);
+        } catch(e) { alert("Erreur de chargement"); }
+    }
+
+    function displayContent() {
+        if(data.photo) {
+            const img = document.getElementById('photo-p');
+            img.src = data.photo; img.style.display = 'block';
+        }
+        if(data.audio) {
+            document.getElementById('player').src = data.audio;
+            document.getElementById('audio-p').style.display = 'block';
+        }
+        
+        let i = 0;
+        const msg = document.getElementById('msg-p');
+        function type() {
+            if(i < data.message.length) {
+                msg.innerHTML += data.message.charAt(i); i++;
+                setTimeout(type, 50);
+            } else {
+                document.getElementById('gift-section').style.display = 'block';
+            }
+        }
+        type();
+    }
+
+    function openGift() {
+        // Explosion confettis
+        confetti({
+            particleCount: 150, spread: 70, origin: { y: 0.8 },
+            colors: ['#e63946', '#fdf2f2', '#941b2c']
+        });
+        
+        document.querySelector('.gift-box').style.display = 'none';
+        const res = document.getElementById('gift-res');
+        res.innerHTML = "<small style='font-weight:normal; opacity:0.6;'>TON CADEAU :</small><br>" + data.cadeau;
+        res.style.display = 'block';
+    }
+
+    function togglePlay() {
+        const p = document.getElementById('player');
+        const ico = document.getElementById('playIco');
+        if(p.paused) { p.play(); ico.innerText = "⏸"; }
+        else { p.pause(); ico.innerText = "▶"; }
+    }
+
+    window.onload = init;
+</script>
+
+</body>
+</html>

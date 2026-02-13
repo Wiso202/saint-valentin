@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ton Écrin Douillet</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Plus+Jakarta+Sans:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rouge-doux: #e63946;
+            --rouge-profond: #941b2c;
+            --blanc-creme: #fffafb;
+            --rose-pale: #ffefef;
+        }
+
+        body {
+            margin: 0; font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--blanc-creme); color: var(--rouge-profond);
+            display: flex; justify-content: center; min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%; max-width: 450px; padding: 20px; box-sizing: border-box;
+        }
+
+        header { text-align: center; margin-bottom: 25px; }
+        header h1 { font-family: 'Dancing Script', cursive; font-size: 2.5rem; color: var(--rouge-doux); margin: 5px 0; }
+
+        .card {
+            background: white; border-radius: 30px; padding: 25px;
+            box-shadow: 0 15px 35px rgba(230, 57, 70, 0.08);
+            margin-bottom: 20px; border: 1px solid var(--rose-pale);
+        }
+
+        /* --- SÉLECTEUR DE TEXTE AVEC BOUTONS --- */
+        .text-selector {
+            position: relative; background: var(--rose-pale);
+            border-radius: 20px; padding: 20px; min-height: 120px;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; margin: 15px 0;
+        }
+
+        .text-option {
+            display: none; animation: fadeIn 0.4s;
+            font-style: italic; font-size: 1rem; line-height: 1.6; width: 100%;
+        }
+        .text-option.active { display: block; }
+
+        .text-option input {
+            background: #fff; border: 1px solid var(--rose-pale);
+            border-radius: 8px; color: var(--rouge-doux); 
+            font-weight: 700; width: 90px; text-align: center; outline: none;
+            padding: 2px;
+        }
+
+        .nav-controls {
+            display: flex; justify-content: space-between; align-items: center; margin-top: 10px;
+        }
+
+        .btn-nav {
+            background: white; border: 1px solid var(--rouge-doux);
+            color: var(--rouge-doux); width: 40px; height: 40px;
+            border-radius: 50%; cursor: pointer; font-weight: bold;
+            transition: 0.3s; display: flex; align-items: center; justify-content: center;
+        }
+        .btn-nav:hover { background: var(--rouge-doux); color: white; }
+
+        .counter { font-size: 0.8rem; font-weight: 600; color: #999; }
+
+        /* --- INPUTS & BOUTONS --- */
+        .input-label { display: block; margin-bottom: 8px; font-weight: 700; font-size: 0.75rem; text-transform: uppercase; color: #aaa; }
+        
+        input[type="text"] {
+            width: 100%; padding: 15px; border-radius: 15px; border: 1px solid #eee;
+            margin-bottom: 15px; outline: none; font-family: inherit; box-sizing: border-box;
+        }
+
+        .upload-zone { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .upload-btn {
+            background: var(--blanc-creme); border: 2px dashed #ddd; padding: 12px;
+            border-radius: 15px; text-align: center; cursor: pointer; font-size: 0.75rem;
+        }
+
+        .btn-send {
+            background: var(--rouge-doux); color: white; border: none; width: 100%;
+            padding: 18px; border-radius: 20px; font-weight: 700; font-size: 1.1rem;
+            box-shadow: 0 10px 20px rgba(230, 57, 70, 0.2); cursor: pointer;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* --- MODAL --- */
+        #linkModal {
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            z-index: 100; align-items: center; justify-content: center; padding: 20px;
+        }
+        .modal-box { background: white; padding: 30px; border-radius: 30px; text-align: center; width: 100%; max-width: 350px; }
+    </style>
+</head>
+<body>
+
+<div id="linkModal">
+    <div class="modal-box">
+        <h2 style="font-family: 'Dancing Script'; color: var(--rouge-doux);">Écrin Scellé !</h2>
+        <p style="font-size: 0.9rem;">Ton lien magique est prêt :</p>
+        <input type="text" id="shareLink" readonly style="text-align: center; margin: 15px 0; background: var(--rose-pale);">
+        <button class="btn-send" onclick="copyLink()">Copier le lien</button>
+    </div>
+</div>
+
+<div class="app-container">
+    <header>
+        <h1>L'Atelier d'Amour</h1>
+    </header>
+
+    <form id="valentineForm">
+        <div class="card">
+            <span class="input-label">Destinataire</span>
+            <input type="text" id="nom_partenaire" placeholder="Son prénom..." required>
+            
+            <span class="input-label">Ta Lettre d'Amour</span>
+            <div class="text-selector">
+                <div class="text-option active">"Depuis <input type="text" placeholder="date">, ma vie à tes côtés est un rêve éveillé. Tu es ma plus belle <input type="text" placeholder="chose">."</div>
+                <div class="text-option">"Ton sourire à <input type="text" placeholder="lieu"> est gravé dans mon cœur. Merci d'être ma <input type="text" placeholder="nom">."</div>
+                <div class="text-option">"Chaque seconde avec toi est une <input type="text" placeholder="émotion">. Je nous souhaite <input type="text" placeholder="souhait">."</div>
+                <div class="text-option">"Tu es mon refuge, mon <input type="text" placeholder="nom">. J'aime quand nous <input type="text" placeholder="action"> ensemble."</div>
+                <div class="text-option">"Rien n'est plus beau que ton regard le <input type="text" placeholder="moment">. Tu es mon <input type="text" placeholder="adjectif">."</div>
+                <div class="text-option">"Je me souviens encore de notre premier <input type="text" placeholder="souvenir">. C'était <input type="text" placeholder="adjectif">."</div>
+                <div class="text-option">"À la femme la plus <input type="text" placeholder="adjectif">, je t'offre ce <input type="text" placeholder="cadeau"> pour te dire je t'aime."</div>
+                <div class="text-option">"Tu es ma dose de <input type="text" placeholder="nom"> quotidienne. Restons <input type="text" placeholder="adjectif"> pour toujours."</div>
+            </div>
+            
+            <div class="nav-controls">
+                <button type="button" class="btn-nav" onclick="changeText(-1)">←</button>
+                <span class="counter" id="textCounter">Message 1 / 8</span>
+                <button type="button" class="btn-nav" onclick="changeText(1)">→</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <span class="input-label">Média & Surprise</span>
+            <div class="upload-zone">
+                <label class="upload-btn">📸 Photo <input type="file" id="photoFile" hidden></label>
+                <label class="upload-btn">🎤 Audio <input type="file" id="audioFile" hidden></label>
+            </div>
+            <input type="text" id="cadeau" placeholder="Le cadeau (ex: Un parfum...)">
+        </div>
+
+        <button type="submit" class="btn-send">Envoyer mon Amour ❤️</button>
+    </form>
+</div>
+
+<script>
+    let currentIdx = 0;
+    const options = document.querySelectorAll('.text-option');
+    const counter = document.getElementById('textCounter');
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbz4F_UF8L75A5DLP-bMJ8rkQ8vrxYyg92T5_kVk4ciNOnkxuM5GvSumwvBSc9YopMBcvQ/exec'; // REMPLACE PAR TON URL
+
+    function changeText(dir) {
+        options[currentIdx].classList.remove('active');
+        currentIdx = (currentIdx + dir + options.length) % options.length;
+        options[currentIdx].classList.add('active');
+        counter.innerText = `Message ${currentIdx + 1} / 8`;
+    }
+
+    function getFullMessage() {
+        const activeOption = options[currentIdx];
+        let fullText = "";
+        activeOption.childNodes.forEach(node => {
+            if (node.nodeType === 3) fullText += node.textContent;
+            else if (node.tagName === 'INPUT') fullText += (node.value || "...");
+        });
+        return fullText;
+    }
+
+    const toBase64 = file => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+    });
+
+    document.getElementById('valentineForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = e.target.querySelector('button[type="submit"]');
+        btn.innerText = "Chiffrement..."; btn.disabled = true;
+
+        const payload = {
+            nom_partenaire: document.getElementById('nom_partenaire').value,
+            cadeau: document.getElementById('cadeau').value || "Une surprise",
+            message_complet: getFullMessage(),
+            photoBase64: "", audioBase64: ""
+        };
+
+        const photo = document.getElementById('photoFile').files[0];
+        if (photo) payload.photoBase64 = await toBase64(photo);
+        const audio = document.getElementById('audioFile').files[0];
+        if (audio) payload.audioBase64 = await toBase64(audio);
+
+        await fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) });
+
+        const url = window.location.href.replace('creer.html', 'surprise.html') + "?name=" + encodeURIComponent(payload.nom_partenaire);
+        document.getElementById('shareLink').value = url;
+        document.getElementById('linkModal').style.display = 'flex';
+    });
+
+    function copyLink() {
+        const input = document.getElementById("shareLink");
+        input.select();
+        document.execCommand("copy");
+        alert("Lien copié ! ❤️");
+    }
+</script>
+
+</body>
+</html>
